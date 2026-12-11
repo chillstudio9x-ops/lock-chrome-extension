@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Lock Chrome</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="popup">
+  <div class="card">
+    <div class="topbar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="#151D20" stroke="#2E3D3B" stroke-width="2"/>
+          <path d="M23.5 29v-5.5a8.5 8.5 0 0 1 17 0V29" fill="none" stroke="#9AA8A2" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="15.5" y="28" width="33" height="23.5" rx="6.5" fill="#1C2729" stroke="#E3EAE6" stroke-width="3.5"/>
+          <circle cx="32" cy="39.75" r="9" fill="#9CC9B5" opacity=".18"/>
+          <circle cx="32" cy="39.75" r="4.25" fill="#9CC9B5"/>
+        </svg>
+        <h1 data-i18n="app.name">Lock Chrome</h1>
+      </div>
+      <div id="langs"></div>
+    </div>
+
+    <!-- Thẻ trạng thái: .pill là đèn tín hiệu, màu theo class của #status
+         (locked / warn / off) do popup.js gắn. Một nút chính bên dưới. -->
+    <div class="pop-body">
+      <div id="status" class="status"><span class="pill"></span><span id="status-text"></span></div>
+      <div id="incognito-warn" class="hidden" role="button" tabindex="0"></div>
+      <button id="lock" class="hidden" type="button" data-i18n="pop.lock"></button>
+      <button id="setup" class="hidden" type="button" data-i18n="pop.setup"></button>
+      <button id="options" class="ghost" type="button" data-i18n="pop.options"></button>
+      <div id="shortcut" class="muted"></div>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

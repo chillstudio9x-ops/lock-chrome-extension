@@ -1,0 +1,569 @@
+/* =========================================================================
+   Ảnh gian hàng Chrome Web Store — bảng màu và bố cục
+
+   Vì sao dựng bằng code chứ không chụp màn hình thật:
+
+   - Ảnh chụp thật mang theo mọi thứ ta không muốn: bookmark, tên tài khoản,
+     độ phân giải màn hình của người chụp, giờ hệ thống. Chụp lại vì sửa một
+     chữ là chụp lại cả bộ, và bộ sau không khớp bộ trước.
+   - Cửa hàng hiển thị ảnh ở khoảng 280px bề ngang trong danh sách. Ảnh chụp
+     giao diện thật thu nhỏ tới cỡ đó thì không đọc được chữ nào. Ảnh dựng
+     riêng cho cỡ đó thì đọc được.
+   - Bộ ảnh phải có hai bản Việt và Anh. Chụp tay là hai lần công, và hai bản
+     sẽ lệch nhau ở chi tiết nào đó.
+
+   Nguyên tắc bố cục, đúng một câu: MỖI ẢNH MỘT Ý.
+   Một tiêu đề, một câu phụ, một hình. Không nhồi thêm.
+
+   ---------------------------------------------------------------- nhận diện
+
+   Theme Quiet Signal, cùng bộ biến với
+   extension: shots.html nạp thẳng src/theme/tokens.css và fonts.css, nên ảnh
+   gian hàng và sản phẩm không bao giờ lệch màu.
+
+   Giữa một hàng extension bảo mật toàn xanh Chrome, xanh ngọc và tím neon,
+   ô của Lock Chrome là ô duy nhất tối, dịu, ngả rêu. Chi tiết ký hiệu của cả
+   sản phẩm là ĐÈN TÍN HIỆU: một chấm Sage nhỏ có quầng, giống đèn của thiết
+   bị bảo mật đang chạy. Nó nằm trong biểu trưng, trên nhãn đầu mỗi tấm, và
+   giữa vòng sáng của màn hình khóa. Ngoài đèn ra, màu chỉ dùng để báo trạng
+   thái: Sage = an toàn / đang bảo vệ, Clay = bị chặn / lỗi.
+   ========================================================================= */
+
+:root {
+  --ink: var(--qs-bg-deep);
+  --line: var(--qs-line-2);
+
+  --text: var(--qs-text);
+  --muted: var(--qs-text-2);
+  --dim: var(--qs-text-3);
+
+  --ok: var(--qs-accent);
+  --danger: var(--qs-danger);
+
+  --pad: 82px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #1b1d22;
+  color: var(--text);
+  font: 15px/1.55 var(--qs-font);
+  -webkit-font-smoothing: antialiased;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+/* Nhãn chỉ để xem trên màn hình, không bao giờ lọt vào ảnh: lúc chụp thì cả
+   trang chỉ còn đúng một tấm. */
+.cap {
+  align-self: flex-start;
+  color: #7c8598;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ tấm */
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  background: var(--ink);
+  color: var(--text);
+}
+
+.shot { width: 1280px; height: 800px; }
+.tile { width: 440px;  height: 280px; }
+.marquee { width: 1400px; height: 560px; }
+
+/* Nền: quầng sáng ambient rất nhẹ sau phần hình, cộng lưới chấm mảnh tan ra
+   rìa. Giống hệt nền màn hình khóa thật, nên ảnh gian hàng và sản phẩm là một. */
+.panel-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 680px 480px at 74% 46%, rgba(110, 155, 134, .11), transparent 68%),
+    var(--ink);
+}
+.panel-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .6;
+  background-image: radial-gradient(rgba(197, 218, 210, .06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 64% at 64% 48%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 64% at 64% 48%, #000 20%, transparent 100%);
+}
+
+.panel-in {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: var(--pad);
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  align-items: center;
+  gap: 68px;
+}
+
+/* Tấm nào cần hình rộng thì đảo tỉ lệ, chứ không thu chữ lại. */
+.panel-in.wide-art { grid-template-columns: .88fr 1.12fr; gap: 56px; }
+
+/* -------------------------------------------------------------- phần chữ */
+
+/* Nhãn đầu tấm: biểu trưng nhỏ + chữ thường. Không in hoa giãn chữ: tiếng
+   Việt in hoa có dấu chồng khó đọc, nhất là khi ảnh bị thu nhỏ. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 7px;
+  border: 1px solid var(--qs-line-2);
+  border-radius: 999px;
+  background: rgba(21, 29, 32, .8);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+.eyebrow .mark { width: 24px; height: 24px; }
+
+h2 {
+  margin: 26px 0 0;
+  font-size: 56px;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  max-width: 13ch;
+}
+/* Từ nhấn duy nhất của mỗi tấm. */
+h2 b { font-weight: 600; color: var(--qs-accent-hi); }
+
+/* Gạch ngắn dưới tiêu đề: buộc mắt dừng một nhịp trước khi xuống câu phụ.
+   Trung tính, không mang màu nhấn. */
+.rule {
+  width: 56px;
+  height: 2px;
+  margin: 26px 0 22px;
+  border-radius: 2px;
+  background: var(--qs-line-3);
+}
+
+.sub {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 27ch;
+}
+.sub b { color: var(--text); font-weight: 600; }
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 34px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--qs-r-ctl);
+  background: rgba(21, 29, 32, .8);
+  font-size: 15px;
+  color: var(--text);
+}
+.chip svg { width: 14px; height: 14px; color: var(--qs-text-2); flex: none; }
+
+/* ------------------------------------------------------------ biểu trưng */
+
+/* Ô Panel, ổ khóa nét sáng dịu, và đèn tín hiệu Sage ở lỗ khóa — bản gốc ở
+   quiet-signal/marks/lock-chrome.svg. */
+.mark { display: block; }
+
+/* ------------------------------------------------------------- khối hình */
+
+/* Mọi hình nằm trong một khung chung: nền Panel, viền mảnh, một shadow nổi.
+   Nhìn thoáng ra là "một màn hình". */
+.art {
+  position: relative;
+  border: 1px solid var(--qs-line-2);
+  border-radius: var(--qs-r-card-lg);
+  background: var(--qs-card);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .45);
+  overflow: hidden;
+}
+
+.art-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--qs-line);
+  background: rgba(0, 0, 0, .16);
+}
+.art-dot { width: 8px; height: 8px; border-radius: 50%; background: #2A3335; flex: none; }
+.art-title {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.art-body { padding: 26px 28px; }
+
+/* ------------------------------------------- hình 1: màn hình khóa thu nhỏ */
+
+.mini-lock {
+  padding: 26px 30px 30px;
+  text-align: center;
+  background: radial-gradient(360px 260px at 50% 22%, var(--qs-ambient), transparent 70%), var(--qs-bg-deep);
+}
+
+/* Vòng sáng: nhận diện của màn hình khóa thật, thu nhỏ. Ảnh tĩnh nên không
+   quay; vệt quét đứng yên ở một góc là đủ đọc ra "đang chạy". */
+.halo { --c: var(--qs-accent); position: relative; width: 104px; height: 104px; margin: 6px auto 18px; display: grid; place-items: center; }
+.halo i { position: absolute; border-radius: 50%; }
+.halo .glow { inset: -26px; background: radial-gradient(circle, color-mix(in srgb, var(--c) 16%, transparent), transparent 62%); }
+.halo .r1 { inset: 0; border: 1px solid color-mix(in srgb, var(--c) 24%, transparent); }
+.halo .r2 { inset: 13px; border: 1px solid color-mix(in srgb, var(--c) 15%, transparent); }
+.halo .r3 { inset: -15px; border: 1px solid color-mix(in srgb, var(--c) 8%, transparent); }
+.halo .sweep { inset: 0; transform: rotate(-40deg);
+  background: conic-gradient(from 0deg, transparent 0 80%, color-mix(in srgb, var(--c) 40%, transparent) 96%, transparent 100%);
+  -webkit-mask: radial-gradient(circle, transparent 51px, #000 52px); mask: radial-gradient(circle, transparent 51px, #000 52px); }
+.halo .core { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--qs-card); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); color: var(--text); }
+.halo .core svg { width: 20px; height: 20px; }
+.halo .beacon { position: absolute; top: 10px; left: 50%; margin-left: -4px; }
+
+.mini-clock {
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: -.045em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.mini-date { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+.mini-box {
+  position: relative;
+  margin: 24px auto 0;
+  padding: 22px 22px 24px;
+  border: 1px solid var(--qs-accent-line);
+  border-radius: var(--qs-r-card-lg);
+  background: rgba(21, 29, 32, .9);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .4), 0 0 48px -10px rgba(156, 201, 181, .18);
+  text-align: left;
+}
+.mini-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.mini-head span.t { font-size: 16px; font-weight: 500; }
+
+/* Đèn tín hiệu: chấm Sage có quầng. Trong ảnh tĩnh nó là chi tiết duy nhất
+   nói "cái này đang chạy". */
+.beacon {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--qs-accent);
+  box-shadow: 0 0 0 4px rgba(156, 201, 181, .14), 0 0 14px rgba(156, 201, 181, .75);
+  flex: none;
+}
+
+.mini-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.mini-input {
+  height: 46px;
+  border: 1px solid var(--qs-accent-line);
+  border-radius: var(--qs-r-ctl);
+  background: var(--qs-input);
+  box-shadow: var(--qs-focus);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 4px;
+}
+.mini-input i {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--qs-text-2);
+  display: block;
+}
+/* Con trỏ nhấp nháy — trong ảnh tĩnh là một vạch đứng, đủ để thấy ô đang chờ gõ. */
+.mini-caret { width: 2px; height: 20px; background: var(--qs-accent); margin-left: 5px; }
+
+.mini-btn {
+  margin-top: 12px;
+  height: 46px;
+  border-radius: var(--qs-r-ctl);
+  background: var(--qs-accent);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--qs-on-accent);
+}
+
+/* ------------------------------------------- hình 2: ẩn danh bị đóng */
+
+.incog-wrap { display: grid; gap: 16px; }
+
+.incog {
+  position: relative;
+  border: 1px solid var(--qs-line-2);
+  border-radius: var(--qs-r-card);
+  background: var(--qs-input);
+  overflow: hidden;
+}
+.incog-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  background: var(--qs-card);
+  border-bottom: 1px solid var(--qs-line);
+}
+.incog-hat { width: 22px; height: 22px; color: var(--dim); flex: none; }
+.incog-name { font-size: 14px; color: var(--muted); }
+.incog-body { padding: 26px 20px; display: flex; align-items: center; gap: 14px; }
+
+/* Vạch chéo vắt qua cửa sổ ẩn danh. Ở cỡ thu nhỏ đây là thứ duy nhất người
+   lướt kịp nhận ra, nên nó phải to. Màu Clay: "bị chặn". */
+.slash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.slash::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: -6%;
+  width: 112%;
+  height: 3px;
+  background: var(--danger);
+  box-shadow: 0 0 18px rgba(212, 154, 140, .45);
+  transform: rotate(-11deg);
+  transform-origin: center;
+}
+
+.kbd-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.kbd {
+  min-width: 42px;
+  padding: 8px 13px;
+  border: 1px solid var(--qs-line-2);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  background: var(--qs-card);
+  text-align: center;
+  font: 500 14px var(--qs-mono);
+  color: var(--text);
+}
+.kbd-row .plus { color: var(--dim); font-size: 14px; }
+
+.fake-url {
+  flex: 1;
+  height: 38px;
+  border: 1px solid var(--qs-line);
+  border-radius: 19px;
+  background: var(--qs-card);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border: 1px solid var(--qs-danger-line);
+  border-radius: 12px;
+  background: var(--qs-danger-wash);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+.verdict svg { width: 20px; height: 20px; flex: none; color: var(--danger); }
+.verdict.good {
+  border-color: var(--qs-accent-line);
+  background: var(--qs-accent-wash);
+}
+.verdict.good svg { color: var(--qs-accent); }
+
+/* ------------------------------------------------- hình 3: email cảnh báo */
+
+.mail-head {
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--qs-line);
+}
+.mail-subject { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.mail-from { margin-top: 7px; font-size: 14px; color: var(--muted); }
+
+.mail-rows { padding: 8px 26px 24px; }
+.mail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--qs-line);
+  font-size: 15px;
+}
+.mail-row:last-child { border-bottom: 0; }
+.mail-row .k { color: var(--muted); }
+.mail-row .v { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.mail-row .v.hot { color: var(--danger); }
+
+/* Lời cam kết "không qua máy chủ nào": đây là chỗ an toàn của tấm, nên Sage. */
+.mail-flag {
+  margin: 18px 26px 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--qs-accent-line);
+  border-radius: 12px;
+  background: var(--qs-accent-wash);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* ------------------------------------------------- hình 4: thiết lập 10 giây */
+
+.flow { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.flow-step { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.flow-n {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 600;
+}
+.flow-step.on { color: var(--text); }
+.flow-step.on .flow-n { background: var(--qs-accent); border-color: var(--qs-accent); color: var(--qs-on-accent); }
+.flow-step.done .flow-n { background: var(--qs-accent); border-color: var(--qs-accent); color: var(--qs-on-accent); }
+.flow-line { flex: 1; height: 1px; background: var(--line); }
+
+.fld { margin-bottom: 16px; }
+.fld .lbl { font-size: 13px; color: var(--muted); margin-bottom: 7px; }
+.fld .box {
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: var(--qs-r-ctl);
+  background: var(--qs-input);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 13px;
+}
+.fld .box i { width: 8px; height: 8px; border-radius: 50%; background: var(--qs-text-2); display: block; }
+
+.meter { height: 4px; border-radius: 3px; background: var(--qs-input); margin-top: 9px; overflow: hidden; }
+.meter span { display: block; height: 100%; width: 82%; background: var(--qs-accent); }
+.meter-say { margin-top: 7px; font-size: 13px; color: var(--qs-accent-hi); }
+
+.timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.timer .n { font-size: 40px; font-weight: 300; letter-spacing: -.03em; color: var(--text); line-height: 1; }
+.timer .u { font-size: 15px; color: var(--muted); }
+
+/* ------------------------------------------------- hình 5: dữ liệu ở đâu */
+
+.facts { display: grid; gap: 2px; }
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--qs-line);
+}
+.fact:last-child { border-bottom: 0; }
+.fact svg { width: 18px; height: 18px; margin-top: 2px; flex: none; color: var(--qs-accent); }
+.fact .t { font-size: 16px; font-weight: 600; }
+.fact .d { margin-top: 3px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+/* Dòng gạch bỏ: những thứ extension KHÔNG làm. Trong một danh mục đầy
+   extension đọc trộm dữ liệu, chỗ trống mới là thứ đáng khoe. */
+.fact.no svg { color: var(--dim); }
+.fact.no .t { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(124, 138, 132, .7); }
+
+.crypto {
+  margin-top: 18px;
+  padding: 15px 17px;
+  border: 1px dashed var(--qs-line-2);
+  border-radius: 12px;
+  font-family: var(--qs-mono);
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.crypto b { color: var(--text); font-weight: 600; }
+
+/* --------------------------------------------------------- ô nhỏ, ô rộng */
+
+/* 440×280 hiện ở trang chủ cửa hàng cạnh hàng chục ô khác, mỗi ô người ta
+   nhìn chưa tới một giây. Chỉ có chỗ cho tên và một câu. */
+.tile .panel-in,
+.marquee .panel-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0;
+}
+.tile .panel-bg,
+.marquee .panel-bg {
+  background: radial-gradient(ellipse 60% 70% at 50% 40%, rgba(110, 155, 134, .12), transparent 70%), var(--ink);
+}
+.tile .panel-bg::after,
+.marquee .panel-bg::after {
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 15%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 15%, transparent 100%);
+}
+.tile .panel-in { padding: 36px; }
+.tile .mark { width: 68px; height: 68px; }
+.tile .name { margin-top: 18px; font-size: 32px; font-weight: 600; letter-spacing: -.025em; }
+.tile .say { margin-top: 8px; font-size: 16px; color: var(--muted); }
+
+.marquee .panel-in { padding: 60px; }
+.marquee .mark { width: 84px; height: 84px; }
+.marquee .name { margin-top: 24px; font-size: 54px; font-weight: 600; letter-spacing: -.03em; }
+.marquee .say { margin-top: 14px; font-size: 22px; color: var(--muted); max-width: 46ch; }
+.marquee .chips { flex-direction: row; justify-content: center; margin-top: 30px; }
+
+/* ------------------------------------------------------------ xuất biểu tượng */
+
+/* Nền trong suốt: Chrome tự đặt biểu tượng lên nền sáng hoặc tối tùy giao
+   diện. Biểu trưng đã có ô Panel riêng nên trên nền nào cũng rõ khối. */
+.ico {
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.ico-128 { width: 128px; height: 128px; }
+.ico-48  { width: 48px;  height: 48px; }
+.ico-32  { width: 32px;  height: 32px; }
+.ico-16  { width: 16px;  height: 16px; }
+.ico .mark { width: 100%; height: 100%; }
+
+/* ------------------------------------------------------------ lúc chụp */
+
+/* Khi chụp một tấm: bỏ hết đệm của trang và đẩy tấm về đúng góc 0,0, để cỡ
+   cửa sổ chính là cỡ ảnh, không lệch một pixel nào. */
+html[data-only] body {
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  display: block;
+}
+html[data-only] .cap { display: none; }

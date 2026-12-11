@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Lock Chrome</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="lock-body">
+  <!-- Nền dùng chung với màn hình khóa. Cổng vào cài đặt cũng là một lần nhập
+       mật khẩu, nên nó phải trông đúng như thế — dùng lại nguyên lớp .lock-bg
+       và .lockbox chứ không chép style sang, để hai màn không bao giờ lệch. -->
+  <div class="lock-bg" aria-hidden="true"></div>
+
+  <div class="center">
+
+    <!-- Cổng xác thực: phải nhập mật khẩu mới vào được cài đặt -->
+    <div id="gate" class="lockbox hidden">
+      <div class="lockbox-head">
+        <span class="beacon" aria-hidden="true"></span>
+        <h1 data-i18n="opt.gate_title"></h1>
+        <div class="langs-slot"></div>
+      </div>
+      <form id="gate-form" autocomplete="off">
+        <label for="gate-password" data-i18n="opt.gate_label"></label>
+        <input id="gate-password" type="password" autocomplete="off" spellcheck="false">
+        <button id="gate-submit" type="submit" data-i18n="opt.gate_submit"></button>
+      </form>
+      <div id="gate-msg" class="msg"></div>
+    </div>
+
+    <!-- Chưa thiết lập -->
+    <div id="empty" class="lockbox hidden">
+      <div class="lockbox-head">
+        <span class="beacon" aria-hidden="true"></span>
+        <h1 data-i18n="opt.empty_title"></h1>
+        <div class="langs-slot"></div>
+      </div>
+      <p data-i18n="opt.empty_body"></p>
+      <button id="go-setup" type="button" data-i18n="opt.empty_btn"></button>
+    </div>
+
+    <!-- Bảng điều khiển: menu trái + nội dung phải -->
+    <div id="panel" class="shell hidden">
+
+      <header class="shell-head">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="#151D20" stroke="#2E3D3B" stroke-width="2"/>
+          <path d="M23.5 29v-5.5a8.5 8.5 0 0 1 17 0V29" fill="none" stroke="#9AA8A2" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="15.5" y="28" width="33" height="23.5" rx="6.5" fill="#1C2729" stroke="#E3EAE6" stroke-width="3.5"/>
+          <circle cx="32" cy="39.75" r="9" fill="#9CC9B5" opacity=".18"/>
+          <circle cx="32" cy="39.75" r="4.25" fill="#9CC9B5"/>
+        </svg>
+          <h1 data-i18n="opt.title" data-i18n-title="opt.title"></h1>
+        </div>
+        <div class="head-right">
+          <div id="status" class="status"><span class="pill"></span><span id="status-text"></span></div>
+          <div class="langs-slot"></div>
+        </div>
+      </header>
+
+      <div class="shell-body">
+        <nav class="side">
+          <button class="nav" type="button" data-goto="about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v4.5M12 8.2h.01"/></svg>
+            <span data-i18n="sec.about"></span>
+          </button>
+          <button class="nav" type="button" data-goto="lock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span data-i18n="sec.lock"></span>
+          </button>
+          <button class="nav" type="button" data-goto="security">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.2c0 4.6-3.2 8.3-7.5 10.3-4.3-2-7.5-5.7-7.5-10.3V6z"/><path d="M12 9.5v3.5M12 16h.01"/></svg>
+            <span data-i18n="sec.security"></span>
+          </button>
+          <button class="nav" type="button" data-goto="password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3.5"/></svg>
+            <span data-i18n="sec.password"></span>
+          </button>
+          <button class="nav" type="button" data-goto="recovery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5v5h-5"/></svg>
+            <span data-i18n="sec.recovery"></span>
+          </button>
+          <button class="nav" type="button" data-goto="log">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+            <span data-i18n="sec.log"></span>
+          </button>
+          <button class="nav" type="button" data-goto="reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5v5h5"/><path d="M4.6 10.5a8 8 0 1 1 .3 4.5"/></svg>
+            <span data-i18n="sec.reset"></span>
+          </button>
+
+          <button class="nav" type="button" data-goto="support">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 10h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 3v2.5M11 3v2.5"/></svg>
+            <span data-i18n="sec.support"></span>
+          </button>
+
+          <div class="side-foot">
+            <button id="lock-now" class="ghost" type="button" data-i18n="pop.lock"></button>
+            <div id="version" class="muted"></div>
+          </div>
+        </nav>
+
+        <main class="main">
+          <div id="force-note" class="note hidden" data-i18n="opt.force_note"></div>
+
+          <!-- Giới thiệu -->
+          <section class="sec" data-section="about">
+            <div class="sec-head"><h2 data-i18n="sec.about"></h2></div>
+
+            <p class="about-lead" data-i18n="about.lead"></p>
+
+            <!-- Ba thẻ này giống hệt trang thiết lập, cố ý: người dùng gặp lại
+                 đúng ba câu đã đọc lúc cài, không phải học lại một cách nói
+                 khác cho cùng một thứ. -->
+            <div class="cards">
+              <div class="card-t">
+                <div class="tile green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                </div>
+                <h3 data-i18n="pillar.local_title"></h3>
+                <p data-i18n="pillar.local_body"></p>
+              </div>
+              <div class="card-t">
+                <div class="tile blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>
+                </div>
+                <h3 data-i18n="pillar.simple_title"></h3>
+                <p data-i18n="pillar.simple_body"></p>
+              </div>
+              <div class="card-t">
+                <div class="tile violet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                </div>
+                <h3 data-i18n="pillar.whole_title"></h3>
+                <ul>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="pillar.whole_1"></span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="pillar.whole_2"></span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="pillar.whole_3"></span></li>
+                </ul>
+              </div>
+            </div>
+
+            <h3 class="about-h" data-i18n="about.features_title"></h3>
+            <div class="about-list" data-i18n-list="about.features"></div>
+
+            <h3 class="about-h" data-i18n="about.privacy_title"></h3>
+            <div class="facts" data-i18n-list="about.privacy"></div>
+
+            <h3 class="about-h" data-i18n="about.limits_title"></h3>
+            <div class="about-list" data-i18n-list="about.limits"></div>
+          </section>
+
+          <!-- Khóa tự động -->
+          <section class="sec hidden" data-section="lock">
+            <div class="sec-head"><h2 data-i18n="sec.lock"></h2></div>
+
+            <label class="check" for="startup">
+              <input id="startup" type="checkbox">
+              <span data-i18n="opt.startup"></span>
+              <button class="helpbtn" type="button" data-help="help-startup">?</button>
+            </label>
+            <div id="help-startup" class="help hidden" data-i18n-list="help.startup"></div>
+
+            <label for="idle">
+              <span data-i18n="opt.idle"></span>
+              <button class="helpbtn" type="button" data-help="help-idle">?</button>
+            </label>
+            <select id="idle">
+              <option value="0" data-i18n="idle.off"></option>
+              <option value="5" data-i18n="idle.5"></option>
+              <option value="15" data-i18n="idle.15"></option>
+              <option value="30" data-i18n="idle.30"></option>
+              <option value="60" data-i18n="idle.60"></option>
+            </select>
+            <div id="help-idle" class="help hidden" data-i18n-list="help.idle"></div>
+
+            <label for="shortcut-value">
+              <span data-i18n="opt.shortcut"></span>
+              <button class="helpbtn" type="button" data-help="help-shortcut">?</button>
+            </label>
+            <div class="field">
+              <div id="shortcut-value" class="value"></div>
+              <button id="shortcut-btn" class="ghost" type="button" data-i18n="opt.shortcut_btn"></button>
+            </div>
+            <div id="shortcut-msg" class="msg"></div>
+            <div id="help-shortcut" class="help hidden" data-i18n-list="help.shortcut"></div>
+
+            <div class="sec-head" style="margin-top:14px">
+              <h3 class="about-h" style="margin:0" data-i18n="opt.incognito_title"></h3>
+              <button class="helpbtn" type="button" data-help="help-incognito">?</button>
+            </div>
+            <div id="incognito-box" class="hidden">
+              <div class="note" data-i18n="opt.incognito_note"></div>
+              <button id="incognito-btn" class="ghost" type="button" data-i18n="opt.incognito_btn"></button>
+              <!-- Trang Chi tiết của chrome://extensions. Công tắc cần gạt nằm
+                   lẫn giữa bốn dòng trông giống hệt nhau, và phải kéo xuống
+                   mới thấy — tả bằng lời thì người dùng đọc xong vẫn đi tìm. -->
+              <div class="shot">
+                <div class="shot-bar">
+                  <span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span>
+                  <span class="shot-url">chrome://extensions &#8250; <span data-i18n="shot.incog_details"></span></span>
+                </div>
+                <div class="shot-body">
+                  <div class="shot-row">
+                    <span class="grow" data-i18n="shot.incog_perm"></span>
+                  </div>
+                  <div class="shot-row key">
+                    <span class="grow" data-i18n="shot.incog_toggle"></span>
+                    <span class="sw on"></span>
+                    <span class="shot-say ok">&nbsp;</span>
+                  </div>
+                  <div class="shot-row">
+                    <span class="grow" data-i18n="shot.incog_files"></span>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="shot-row">
+                    <span class="grow" data-i18n="shot.incog_site"></span>
+                  </div>
+                  <div class="shot-note" data-i18n="shot.incog_note"></div>
+                </div>
+              </div>
+            </div>
+            <div id="help-incognito" class="help hidden" data-i18n-list="help.incognito"></div>
+          </section>
+
+          <!-- Cảnh báo bảo mật: nhập sai + email, gộp chung -->
+          <section class="sec hidden" data-section="security">
+            <div class="sec-head"><h2 data-i18n="sec.security"></h2></div>
+
+            <label for="attempts">
+              <span data-i18n="opt.attempts"></span>
+              <button class="helpbtn" type="button" data-help="help-attempts">?</button>
+            </label>
+            <select id="attempts">
+              <option value="3" data-i18n="att.3"></option>
+              <option value="5" data-i18n="att.5"></option>
+              <option value="10" data-i18n="att.10"></option>
+            </select>
+            <div id="help-attempts" class="help hidden" data-i18n-list="help.attempts"></div>
+
+            <label for="lockout-after">
+              <span data-i18n="opt.lockout_after"></span>
+              <button class="helpbtn" type="button" data-help="help-lockout">?</button>
+            </label>
+            <select id="lockout-after">
+              <option value="3" data-i18n="att.3"></option>
+              <option value="5" data-i18n="att.5"></option>
+              <option value="10" data-i18n="att.10"></option>
+            </select>
+            <div id="help-lockout" class="help hidden" data-i18n-list="help.lockout"></div>
+
+            <label class="check" for="hint-enabled">
+              <input id="hint-enabled" type="checkbox">
+              <span data-i18n="opt.hint_toggle"></span>
+              <button class="helpbtn" type="button" data-help="help-hint">?</button>
+            </label>
+            <input id="hint" type="text" data-i18n-ph="opt.hint_ph">
+            <div id="help-hint" class="help hidden" data-i18n-list="help.hint"></div>
+
+            <h3 class="about-h">
+              <span data-i18n="opt.email_title"></span>
+              <button class="helpbtn on" type="button" data-help="help-email">?</button>
+            </h3>
+
+            <div id="help-email" class="help">
+              <div data-i18n-list="help.email"></div>
+              <div class="help-sep"></div>
+              <div id="email-progress" class="progress"></div>
+              <div id="email-steps" class="stepper"></div>
+              <!-- Hai nút này được options.js dời vào đúng bước 1 và bước 2. -->
+              <button id="copy-script" class="ghost" type="button" data-i18n="opt.copy_script"></button>
+              <a id="open-script" class="btn-link" href="https://script.new" target="_blank" rel="noopener" data-i18n="opt.open_script"></a>
+
+              <!-- Hộp thoại Deploy. Chỉ ô "Who has access" phải tự đổi; "Execute
+                   as" mặc định đã là Me. -->
+              <div id="shot-deploy" class="shot hidden">
+                <div class="shot-bar">
+                  <span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span>
+                  <span class="shot-url" data-i18n="shot.deploy_title"></span>
+                </div>
+                <div class="shot-body">
+                  <div class="shot-row">
+                    <span class="grow" data-i18n="shot.deploy_type"></span>
+                    <span class="shot-select"><span>Web app</span><span class="caret">&#9660;</span></span>
+                  </div>
+                  <div class="shot-row">
+                    <span class="grow">Execute as</span>
+                    <span class="shot-select"><span>Me</span><span class="caret">&#9660;</span></span>
+                  </div>
+                  <div class="shot-row key">
+                    <span class="grow">Who has access</span>
+                    <span class="shot-select key"><span>Anyone</span><span class="caret">&#9660;</span></span>
+                  </div>
+                  <div class="shot-note" data-i18n="shot.deploy_note"></div>
+                </div>
+              </div>
+
+              <!-- Bước 4 (Google hỏi quyền) vẽ ra thành hình. Đây là chỗ người ta bỏ cuộc nhiều
+                   nhất: màn hình đỏ của Google trông như một lời cảnh báo bảo
+                   "đừng đi tiếp", mà dòng cần bấm thì bị giấu sau chữ
+                   Advanced. Mô tả bằng lời không đủ, nên dựng lại màn hình. -->
+              <div id="shot-oauth" class="hidden">
+                <div class="oauth-title" data-i18n="oauth.title"></div>
+                <div class="oauth-lead" data-i18n="oauth.lead"></div>
+
+                <div class="oauth">
+                  <div class="oauth-screen">
+                    <div class="oauth-bar">
+                      <span class="oauth-dot"></span>
+                      <span class="oauth-dot"></span>
+                      <span class="oauth-dot"></span>
+                      <span class="oauth-url" data-i18n="oauth.url"></span>
+                    </div>
+
+                    <div class="oauth-body">
+                      <div class="oauth-step">
+                        <span class="oauth-num">1</span>
+                        <span class="oauth-btn" data-i18n="oauth.s1_ui"></span>
+                        <span class="oauth-say" data-i18n="oauth.s1_say"></span>
+                      </div>
+
+                      <div class="oauth-step">
+                        <span class="oauth-num">2</span>
+                        <span class="oauth-ui" data-i18n="oauth.s2_ui"></span>
+                        <span class="oauth-say" data-i18n="oauth.s2_say"></span>
+                      </div>
+
+                      <div class="oauth-warn">
+                        <div class="oauth-warn-head">
+                          <span class="oauth-warn-mark">&#9888;</span>
+                          <span data-i18n="oauth.warn_head"></span>
+                        </div>
+                        <div class="oauth-warn-body" data-i18n="oauth.warn_body"></div>
+
+                        <div class="oauth-step">
+                          <span class="oauth-num">3</span>
+                          <span class="oauth-link" data-i18n="oauth.s3_ui"></span>
+                          <span class="oauth-say" data-i18n="oauth.s3_say"></span>
+                        </div>
+
+                        <div class="oauth-reveal" data-i18n="oauth.s3_note"></div>
+
+                        <div class="oauth-step oauth-indent">
+                          <span class="oauth-num">4</span>
+                          <span class="oauth-link oauth-unsafe" data-i18n="oauth.s4_ui"></span>
+                          <span class="oauth-say" data-i18n="oauth.s4_say"></span>
+                        </div>
+                      </div>
+
+                      <div class="oauth-step">
+                        <span class="oauth-num">5</span>
+                        <span class="oauth-btn" data-i18n="oauth.s5_ui"></span>
+                        <span class="oauth-say" data-i18n="oauth.s5_say"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="oauth-note">
+                    <div class="oauth-note-head" data-i18n="oauth.unsafe_head"></div>
+                    <div data-i18n-list="oauth.unsafe_why"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Phép kiểm "dán URL vào tab xem có LOCKCHROME:alive" giờ do
+                   options.js tự chạy ngay khi người dùng dán địa chỉ. -->
+              <details class="trouble">
+                <summary data-i18n="opt.email_trouble"></summary>
+                <div data-i18n-list="help.email_warn"></div>
+              </details>
+            </div>
+
+            <label class="check" for="alert-enabled">
+              <input id="alert-enabled" type="checkbox">
+              <span data-i18n="opt.email_toggle"></span>
+            </label>
+
+            <!-- Ca hay gặp nhất: điền endpoint, bấm Gửi thử thấy chạy, rồi
+                 quên tick ô trên. Gửi thử không xét công tắc này, còn cảnh
+                 báo thật thì có — nên nó chạy mà mail thật không bao giờ tới. -->
+            <div id="alert-off-warn" class="note warn-note hidden" data-i18n="opt.email_off_warn"></div>
+
+            <label for="alert-endpoint" data-i18n="opt.email_endpoint"></label>
+            <input id="alert-endpoint" type="text" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+            <div id="endpoint-check" class="msg" aria-live="polite"></div>
+
+            <!-- Người dùng thường không cần đụng tới: Token do nút Sao chép code
+                 tự tạo, giãn cách có giá trị mặc định hợp lý. -->
+            <details class="adv">
+              <summary data-i18n="opt.email_advanced"></summary>
+              <label for="alert-token" data-i18n="opt.email_token"></label>
+              <input id="alert-token" type="text" spellcheck="false">
+
+              <label for="alert-cooldown" data-i18n="opt.email_cooldown"></label>
+              <input id="alert-cooldown" type="number" min="0" max="1440" value="30">
+            </details>
+
+            <div id="alert-status" class="value"></div>
+            <div id="alert-error" class="msg error hidden"></div>
+
+            <!-- Hai phép thử khác nhau, cố ý để cạnh nhau:
+                 Gửi thử      -> đi thẳng ra mạng, chỉ kiểm tra endpoint
+                 Thử cảnh báo -> đi đúng đường của một lần nhập sai thật -->
+            <div class="test-row">
+              <button id="test" class="ghost" type="button" data-i18n="opt.test"></button>
+              <button id="test-real" class="ghost" type="button" data-i18n="opt.test_real"></button>
+            </div>
+            <div class="note" data-i18n="opt.test_note"></div>
+          </section>
+
+          <!-- Mật khẩu -->
+          <section class="sec hidden" data-section="password">
+            <div class="sec-head">
+              <h2 data-i18n="sec.password"></h2>
+              <button class="helpbtn" type="button" data-help="help-change">?</button>
+            </div>
+            <div id="help-change" class="help hidden" data-i18n-list="help.change_password"></div>
+
+            <label for="old-password" data-i18n="opt.old_password"></label>
+            <input id="old-password" type="password" autocomplete="off">
+            <label for="new-password" data-i18n="opt.new_password"></label>
+            <input id="new-password" type="password" autocomplete="new-password">
+            <div class="meter"><span id="meter-bar"></span></div>
+            <div id="meter-label" class="muted"></div>
+            <label for="new-confirm" data-i18n="opt.new_confirm"></label>
+            <input id="new-confirm" type="password" autocomplete="new-password">
+            <button id="change" class="ghost" type="button" data-i18n="opt.change"></button>
+            <div id="change-msg" class="msg"></div>
+
+            <div class="sec-head" style="margin-top:14px">
+              <div id="duress-state" class="muted"></div>
+              <button class="helpbtn" type="button" data-help="help-duress">?</button>
+            </div>
+            <div id="help-duress" class="help hidden" data-i18n-list="help.duress"></div>
+            <input id="duress" type="password" autocomplete="new-password" data-i18n-ph="opt.duress_ph">
+            <button id="duress-save" class="ghost" type="button" data-i18n="opt.duress_save"></button>
+            <div id="duress-msg" class="msg"></div>
+          </section>
+
+          <!-- Mã khôi phục -->
+          <section class="sec hidden" data-section="recovery">
+            <div class="sec-head">
+              <h2 data-i18n="sec.recovery"></h2>
+              <button class="helpbtn" type="button" data-help="help-recovery">?</button>
+            </div>
+            <div id="help-recovery" class="help hidden" data-i18n-list="help.recovery"></div>
+
+            <div id="recovery-state" class="muted"></div>
+            <button id="recovery-new" class="ghost" type="button" data-i18n="opt.recovery_new"></button>
+            <div id="code-box" class="hidden">
+              <div id="code" class="code"></div>
+              <div class="muted" data-i18n="opt.recovery_note"></div>
+            </div>
+          </section>
+
+          <!-- Nhật ký -->
+          <section class="sec hidden" data-section="log">
+            <div class="sec-head">
+              <h2 data-i18n="sec.log"></h2>
+              <button class="helpbtn" type="button" data-help="help-log">?</button>
+            </div>
+            <div id="help-log" class="help hidden" data-i18n-list="help.log"></div>
+            <div id="log" class="log"></div>
+          </section>
+
+          <!-- Đặt lại dữ liệu -->
+          <section class="sec hidden" data-section="reset">
+            <div class="sec-head">
+              <h2 data-i18n="sec.reset"></h2>
+              <button class="helpbtn" type="button" data-help="help-reset">?</button>
+            </div>
+            <div id="help-reset" class="help hidden" data-i18n-list="help.reset"></div>
+            <button id="reset" class="danger" type="button" data-i18n="opt.reset"></button>
+            <div id="reset-msg" class="msg"></div>
+          </section>
+
+          <!-- Ủng hộ tác giả -->
+          <section class="sec hidden" data-section="support">
+            <div class="sec-head"><h2 data-i18n="sec.support"></h2></div>
+
+            <div class="card-t support-intro">
+              <div class="tile amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 10h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 3v2.5M11 3v2.5"/></svg>
+              </div>
+              <h3 data-i18n="support.title"></h3>
+              <p data-i18n="support.body"></p>
+            </div>
+
+            <!-- Hai cách trả tiền đứng cạnh nhau, không giấu sau tab. MoMo chỉ
+                 dùng được ở Việt Nam nên nó đeo sẵn lá cờ: người ở nơi khác
+                 nhìn một cái là biết cột bên phải mới dành cho mình. -->
+            <div class="pay-grid">
+
+              <div class="card-t pay-card">
+                <div class="pay-head">
+                  <span class="pay-flag" aria-hidden="true">
+                    <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><path fill="#ff0" d="M15 4.2l1.76 5.4h5.68l-4.6 3.34 1.76 5.4L15 14.99l-4.6 3.35 1.76-5.4-4.6-3.34h5.68z"/></svg>
+                  </span>
+                  <h3 data-i18n="support.momo_title"></h3>
+                </div>
+
+                <div id="qr-wrap" class="qr-wrap">
+                  <img id="momo-qr" src="../icons/momo-qr.png" alt="" width="220" height="220">
+                </div>
+                <div id="qr-missing" class="note warn-note hidden" data-i18n="support.qr_missing"></div>
+
+                <div class="pay-name" data-i18n="support.momo_name"></div>
+                <div class="pay-hint" data-i18n="support.momo_hint"></div>
+              </div>
+
+              <div class="card-t pay-card">
+                <div class="pay-head">
+                  <span class="tile amber tile-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 10h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 3v2.5M11 3v2.5"/></svg>
+                  </span>
+                  <h3 data-i18n="support.bmc_title"></h3>
+                </div>
+
+                <p class="pay-hint" data-i18n="support.bmc_body"></p>
+                <a id="bmc-link" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="support.bmc_btn"></a>
+                <!-- Bên MoMo nêu tên người nhận, bên này nêu địa chỉ trang.
+                     Cả hai phải cho thấy đang trả cho ai trước khi bấm. -->
+                <div id="bmc-handle" class="pay-hint mono"></div>
+              </div>
+
+            </div>
+
+            <div class="note" data-i18n="support.note"></div>
+          </section>
+
+          <div id="savebar" class="savebar">
+            <button id="save" type="button" data-i18n="opt.save"></button>
+            <div id="save-msg" class="msg"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Lock Chrome</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Trang này thay cho trang tab mới của Chrome. Khi đang khóa, nó không hiện
+       gì cả, nên không ai đọc được danh sách trang hay vào của bạn. -->
+  <div class="center">
+    <div id="idle-card" class="newtab hidden">
+      <div class="newtab-mark">&#128274;</div>
+      <div id="newtab-status" class="muted"></div>
+      <button id="lock-now" class="ghost" type="button" data-i18n="pop.lock"></button>
+    </div>
+  </div>
+
+  <script type="module" src="newtab.js"></script>
+</body>
+</html>

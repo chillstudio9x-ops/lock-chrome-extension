@@ -1,0 +1,16 @@
+# Chrome sinh ra khi bạn bấm "Load unpacked". Nó mang chữ ký của máy này, nên
+# vừa vô nghĩa với người khác vừa bị Chrome Web Store từ chối nếu lọt vào gói.
+_metadata/
+
+# Sản phẩm của node pack.mjs. Bản phát hành thì đính vào GitHub Releases, đừng
+# commit vào lịch sử — mỗi lần đóng gói lại là thêm 160KB nhị phân vĩnh viễn.
+dist/
+*.zip
+
+# Rác của hệ điều hành
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Phòng khi sau này có thêm phụ thuộc
+node_modules/

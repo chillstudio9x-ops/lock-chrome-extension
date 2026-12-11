@@ -1,0 +1,14 @@
+# Dự án này lập trên Windows nên file trong repo đang lẫn CRLF và LF. Chuẩn hoá
+# về LF khi lưu vào repo, còn lúc checkout thì Git trả về kiểu dòng của hệ điều
+# hành đang dùng. Không có dòng này thì người clone trên macOS hay Linux sẽ thấy
+# nguyên một diff toàn file chỉ vì ký tự xuống dòng.
+* text=auto eol=lf
+
+# Ảnh là nhị phân: Git mà đụng vào kiểu dòng của chúng là hỏng file.
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+
+# Apps Script là JavaScript, chỉ khác đuôi file.
+*.gs text diff=javascript

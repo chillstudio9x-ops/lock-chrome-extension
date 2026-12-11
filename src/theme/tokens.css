@@ -1,0 +1,94 @@
+/* =====================================================================
+   QUIET SIGNAL · tokens.css · v1.0
+   Bộ biến dùng chung cho mọi tool. Chỉ khai biến, không có selector nào
+   khác ngoài :root, nên nhúng vào dự án nào cũng không đè CSS sẵn có.
+
+   Ba lớp:
+     1. Nguyên liệu  (--qs-ink, --qs-sage…)   : giá trị thô, không dùng thẳng
+     2. Ngữ nghĩa    (--qs-bg, --qs-accent…)  : CSS của dự án dùng lớp này
+     3. Hình khối    (--qs-r-*, --qs-font…)   : bo góc, chữ, chuyển động
+
+   Quy tắc màu (chi tiết ở README.md):
+     Sage  = đang bảo vệ / việc chính / mục đang chọn / focus. Không trang trí.
+     Sand  = cần để ý (cảnh báo nhẹ, đang chờ).
+     Clay  = lỗi, thao tác phá hủy.
+   ===================================================================== */
+
+:root {
+  /* ---------- 1. Nguyên liệu ---------- */
+  --qs-ink-0:   #0A0E10;   /* nền sâu nhất: màn hình khóa */
+  --qs-ink:     #0D1113;   /* Deep Ink */
+  --qs-ink-1:   #11181B;   /* khung, popup */
+  --qs-panel:   #151D20;   /* Panel */
+  --qs-raised:  #1A2427;   /* mục đang chọn, nổi một bậc */
+  --qs-well:    #0B1012;   /* lòng ô nhập */
+
+  --qs-sage:    #9CC9B5;   /* Soft Sage */
+  --qs-sage-hi: #B6DDCB;
+  --qs-sand:    #D6C9A5;   /* Warm Sand */
+  --qs-clay:    #D49A8C;
+  --qs-off:     #4B5853;
+
+  --qs-mist-1:  #E3EAE6;   /* chữ chính: 15.5:1 trên Deep Ink */
+  --qs-mist-2:  #9AA8A2;   /* chữ phụ:    7.7:1 */
+  --qs-mist-3:  #7C8A84;   /* chữ mờ:     5.3:1, thấp nhất cho chữ cần đọc */
+
+  /* ---------- 2. Ngữ nghĩa ---------- */
+  --qs-bg:          var(--qs-ink);
+  --qs-bg-deep:     var(--qs-ink-0);
+  --qs-surface:     var(--qs-ink-1);
+  --qs-card:        var(--qs-panel);
+  --qs-card-hi:     var(--qs-raised);
+  --qs-input:       var(--qs-well);
+
+  --qs-text:        var(--qs-mist-1);
+  --qs-text-2:      var(--qs-mist-2);
+  --qs-text-3:      var(--qs-mist-3);
+
+  --qs-line:        rgba(197, 218, 210, .09);
+  --qs-line-2:      rgba(197, 218, 210, .16);
+  --qs-line-3:      rgba(197, 218, 210, .24);
+  --qs-hover:       rgba(255, 255, 255, .03);
+
+  --qs-accent:      var(--qs-sage);
+  --qs-accent-hi:   var(--qs-sage-hi);
+  --qs-on-accent:   #10201A;              /* chữ trên nền Sage: 9.2:1 */
+  --qs-accent-wash: rgba(156, 201, 181, .09);
+  --qs-accent-line: rgba(156, 201, 181, .28);
+
+  --qs-warn:        var(--qs-sand);
+  --qs-on-warn:     #221D10;
+  --qs-warn-wash:   rgba(214, 201, 165, .09);
+  --qs-warn-line:   rgba(214, 201, 165, .38);   /* Sand mờ hơn mức này trông thành xám */
+
+  --qs-danger:      var(--qs-clay);
+  --qs-danger-wash: rgba(212, 154, 140, .08);
+  --qs-danger-line: rgba(212, 154, 140, .30);
+
+  --qs-focus:       0 0 0 3px rgba(156, 201, 181, .22);
+  --qs-ambient:     rgba(110, 155, 134, .085);  /* quầng sáng nền */
+
+  /* ---------- 3. Hình khối, chữ, chuyển động ---------- */
+  --qs-r-card:    14px;
+  --qs-r-card-lg: 18px;
+  --qs-r-ctl:     10px;
+  --qs-r-sm:      7px;
+  --qs-r-pill:    999px;
+
+  --qs-shadow-float: 0 24px 64px rgba(0, 0, 0, .34);
+
+  --qs-font: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --qs-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --qs-fs-xs:   12px;     /* nhỏ nhất cho chữ cần đọc */
+  --qs-fs-sm:   12.5px;
+  --qs-fs-base: 13.5px;
+  --qs-fs-md:   14px;
+  --qs-fs-lg:   17px;
+  --qs-fs-xl:   22px;
+
+  --qs-ease: cubic-bezier(.2, .7, .2, 1);
+  --qs-t:    180ms;
+  --qs-breathe-slow: 4.8s;   /* tín hiệu đang khóa */
+  --qs-breathe-fast: 2.4s;   /* tín hiệu cần để ý */
+}

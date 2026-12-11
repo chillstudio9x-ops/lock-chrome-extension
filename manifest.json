@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lock Chrome",
+  "version": "1.0.0",
+  "description": "Khóa phiên duyệt web bằng mật khẩu mỗi khi Chrome khởi động lại.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "idle",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Lock Chrome",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "src/options.html",
+  "incognito": "spanning",
+  "commands": {
+    "lock-now": {
+      "suggested_key": { "default": "Ctrl+Shift+L" },
+      "description": "Khóa Chrome ngay"
+    }
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "lock_rules",
+        "enabled": false,
+        "path": "rules/lock.json"
+      }
+    ]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["src/lock.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

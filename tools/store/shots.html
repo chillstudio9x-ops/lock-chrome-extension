@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lock Chrome — ảnh gian hàng</title>
+<!-- Theme Quiet Signal: cùng bộ biến và font với extension (src/theme/). -->
+<link rel="stylesheet" href="../../src/theme/fonts.css">
+<link rel="stylesheet" href="../../src/theme/tokens.css">
+<link rel="stylesheet" href="shots.css">
+</head>
+
+<!--
+  Xưởng dựng ảnh cho Chrome Web Store.
+
+    Mở thẳng file này        -> xem cả bộ, hai ngôn ngữ đổi bằng ?lang=en
+    powershell .\capture.ps1 -> xuất ra out/ đúng kích thước từng tấm
+
+  Mỗi tấm có id riêng; capture.ps1 mở lại trang này với ?only=<id> để chỉ còn
+  đúng tấm đó trên màn hình, rồi chụp cửa sổ. Nhờ vậy ảnh ra luôn chuẩn từng
+  pixel, không phải cắt tay.
+
+  Chữ nằm trong bảng STR ở cuối file, không nằm trong markup: có hai ngôn ngữ
+  phải khớp nhau, để rải chữ vào markup là kiểu gì cũng có một tấm bị quên.
+-->
+
+<body>
+
+<!-- Biểu trưng. Dùng <use> để cả trang chỉ có một bản gốc: sửa một chỗ là
+     mọi tấm ảnh và cả bốn cỡ biểu tượng đổi theo. Bản gốc của theme:
+     quiet-signal/marks/lock-chrome.svg — sửa ở đó thì chép lại vào đây. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mk" viewBox="0 0 64 64">
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="#151D20" stroke="#2E3D3B" stroke-width="2"/>
+      <path d="M23.5 29v-5.5a8.5 8.5 0 0 1 17 0V29" fill="none" stroke="#9AA8A2" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="15.5" y="28" width="33" height="23.5" rx="6.5" fill="#1C2729" stroke="#E3EAE6" stroke-width="3.5"/>
+      <circle cx="32" cy="39.75" r="9" fill="#9CC9B5" opacity=".18"/>
+      <circle cx="32" cy="39.75" r="4.25" fill="#9CC9B5"/>
+    </symbol>
+
+    <!-- Bản 16/32px: nét dày hơn và đèn to hơn, vì nét mảnh biến mất ở cỡ đó.
+         Cùng một dáng, khác độ dày. -->
+    <symbol id="mk-sm" viewBox="0 0 64 64">
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="#151D20" stroke="#2E3D3B" stroke-width="2"/>
+      <path d="M23 29v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#9AA8A2" stroke-width="6" stroke-linecap="round"/>
+      <rect x="14" y="27.5" width="36" height="25" rx="7" fill="#1C2729" stroke="#E3EAE6" stroke-width="5"/>
+      <circle cx="32" cy="40" r="5.5" fill="#9CC9B5"/>
+    </symbol>
+  </defs>
+</svg>
+
+
+<!-- ============================================================== 1 / khóa -->
+<div class="cap">shot-1 · 1280×800</div>
+<div class="panel shot" id="shot-1">
+  <div class="panel-bg"></div>
+  <div class="panel-in">
+
+    <div>
+      <span class="eyebrow"><svg class="mark"><use href="#mk"/></svg><span data-s="s1.eyebrow"></span></span>
+      <h2 data-s="s1.title"></h2>
+      <div class="rule"></div>
+      <p class="sub" data-s="s1.sub"></p>
+      <div class="chips">
+        <span class="chip" data-check data-s="s1.c1"></span>
+        <span class="chip" data-check data-s="s1.c2"></span>
+        <span class="chip" data-check data-s="s1.c3"></span>
+      </div>
+    </div>
+
+    <div class="art">
+      <div class="mini-lock">
+        <div class="halo">
+          <i class="glow"></i><i class="r3"></i><i class="r1"></i><i class="r2"></i><i class="sweep"></i>
+          <span class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><path d="M12 14.5v2"/></svg></span>
+          <span class="beacon"></span>
+        </div>
+        <div class="mini-clock">21:47</div>
+        <div class="mini-date" data-s="s1.date"></div>
+
+        <div class="mini-box">
+          <div class="mini-head">
+            <span class="t" data-s="s1.box_title"></span>
+          </div>
+          <div class="mini-label" data-s="s1.box_label"></div>
+          <div class="mini-input">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <span class="mini-caret"></span>
+          </div>
+          <div class="mini-btn" data-s="s1.box_btn"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ========================================================== 2 / ẩn danh -->
+<div class="cap">shot-2 · 1280×800</div>
+<div class="panel shot" id="shot-2">
+  <div class="panel-bg"></div>
+  <div class="panel-in">
+
+    <div>
+      <span class="eyebrow"><svg class="mark"><use href="#mk"/></svg><span data-s="s2.eyebrow"></span></span>
+      <h2 data-s="s2.title"></h2>
+      <div class="rule"></div>
+      <p class="sub" data-s="s2.sub"></p>
+    </div>
+
+    <div class="incog-wrap">
+      <div class="kbd-row">
+        <span class="kbd">Ctrl</span><span class="plus">+</span>
+        <span class="kbd">Shift</span><span class="plus">+</span>
+        <span class="kbd">N</span>
+      </div>
+
+      <div class="incog">
+        <div class="incog-bar">
+          <!-- Cái mũ và kính của chế độ ẩn danh. Vẽ lại đúng hình đó vì
+               người dùng nhận ra nó nhanh hơn mọi dòng chữ. -->
+          <svg class="incog-hat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.5 10.5l1.8-4.6A2 2 0 0 1 9.2 4.6h5.6a2 2 0 0 1 1.9 1.3l1.8 4.6"/>
+            <path d="M3 11h18"/>
+            <circle cx="8" cy="16" r="3.2"/><circle cx="16" cy="16" r="3.2"/>
+            <path d="M11.2 16h1.6"/>
+          </svg>
+          <span class="incog-name" data-s="s2.win"></span>
+        </div>
+        <div class="incog-body">
+          <div class="fake-url" data-s="s2.url"></div>
+        </div>
+        <div class="slash"></div>
+      </div>
+
+      <div class="verdict">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <span data-s="s2.kill"></span>
+      </div>
+
+      <div class="verdict good">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        <span data-s="s2.keep"></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ============================================================ 3 / email -->
+<div class="cap">shot-3 · 1280×800</div>
+<div class="panel shot" id="shot-3">
+  <div class="panel-bg"></div>
+  <div class="panel-in wide-art">
+
+    <div>
+      <span class="eyebrow"><svg class="mark"><use href="#mk"/></svg><span data-s="s3.eyebrow"></span></span>
+      <h2 data-s="s3.title"></h2>
+      <div class="rule"></div>
+      <p class="sub" data-s="s3.sub"></p>
+    </div>
+
+    <div class="art">
+      <div class="art-bar">
+        <span class="art-dot"></span><span class="art-dot"></span><span class="art-dot"></span>
+        <span class="art-title" data-s="s3.inbox"></span>
+      </div>
+
+      <div class="mail-head">
+        <div class="mail-subject" data-s="s3.subject"></div>
+        <div class="mail-from" data-s="s3.from"></div>
+      </div>
+
+      <div class="mail-rows">
+        <div class="mail-row"><span class="k" data-s="s3.k_when"></span><span class="v">21:46:08 · 29/09</span></div>
+        <div class="mail-row"><span class="k" data-s="s3.k_tries"></span><span class="v hot" data-s="s3.v_tries"></span></div>
+        <div class="mail-row"><span class="k" data-s="s3.k_ip"></span><span class="v">113.161.44.207</span></div>
+        <div class="mail-row"><span class="k" data-s="s3.k_dev"></span><span class="v">Windows 11 · Chrome 140</span></div>
+      </div>
+
+      <div class="mail-flag" data-s="s3.flag"></div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ========================================================== 4 / 10 giây -->
+<div class="cap">shot-4 · 1280×800</div>
+<div class="panel shot" id="shot-4">
+  <div class="panel-bg"></div>
+  <div class="panel-in">
+
+    <div>
+      <span class="eyebrow"><svg class="mark"><use href="#mk"/></svg><span data-s="s4.eyebrow"></span></span>
+      <h2 data-s="s4.title"></h2>
+      <div class="rule"></div>
+      <p class="sub" data-s="s4.sub"></p>
+      <div class="chips">
+        <span class="chip" data-check data-s="s4.c1"></span>
+        <span class="chip" data-check data-s="s4.c2"></span>
+        <span class="chip" data-check data-s="s4.c3"></span>
+      </div>
+    </div>
+
+    <div class="art">
+      <div class="art-body">
+        <div class="flow">
+          <div class="flow-step on"><span class="flow-n">1</span><span data-s="s4.step1"></span></div>
+          <div class="flow-line"></div>
+          <div class="flow-step"><span class="flow-n">2</span><span data-s="s4.step2"></span></div>
+        </div>
+
+        <div class="fld">
+          <div class="lbl" data-s="s4.f_pass"></div>
+          <div class="box"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="meter"><span></span></div>
+          <div class="meter-say" data-s="s4.f_strong"></div>
+        </div>
+
+        <div class="fld">
+          <div class="lbl" data-s="s4.f_confirm"></div>
+          <div class="box"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="timer">
+          <span class="n" data-s="s4.t_n"></span>
+          <span class="u" data-s="s4.t_u"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- =========================================================== 5 / dữ liệu -->
+<div class="cap">shot-5 · 1280×800</div>
+<div class="panel shot" id="shot-5">
+  <div class="panel-bg"></div>
+  <div class="panel-in wide-art">
+
+    <div>
+      <span class="eyebrow"><svg class="mark"><use href="#mk"/></svg><span data-s="s5.eyebrow"></span></span>
+      <h2 data-s="s5.title"></h2>
+      <div class="rule"></div>
+      <p class="sub" data-s="s5.sub"></p>
+    </div>
+
+    <div class="art">
+      <div class="art-body">
+        <div class="facts">
+          <div class="fact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            <div><div class="t" data-s="s5.y1_t"></div><div class="d" data-s="s5.y1_d"></div></div>
+          </div>
+          <div class="fact no">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <div><div class="t" data-s="s5.n1_t"></div><div class="d" data-s="s5.n1_d"></div></div>
+          </div>
+          <div class="fact no">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <div><div class="t" data-s="s5.n2_t"></div><div class="d" data-s="s5.n2_d"></div></div>
+          </div>
+          <div class="fact no">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <div><div class="t" data-s="s5.n3_t"></div><div class="d" data-s="s5.n3_d"></div></div>
+          </div>
+        </div>
+
+        <div class="crypto" data-s="s5.crypto"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ============================================================= ô quảng bá -->
+<div class="cap">tile · 440×280</div>
+<div class="panel tile" id="tile">
+  <div class="panel-bg"></div>
+  <div class="panel-in">
+    <svg class="mark"><use href="#mk"/></svg>
+    <div class="name">Lock Chrome</div>
+    <div class="say" data-s="tile.say"></div>
+  </div>
+</div>
+
+<div class="cap">marquee · 1400×560</div>
+<div class="panel marquee" id="marquee">
+  <div class="panel-bg"></div>
+  <div class="panel-in">
+    <svg class="mark"><use href="#mk"/></svg>
+    <div class="name">Lock Chrome</div>
+    <div class="say" data-s="marquee.say"></div>
+    <div class="chips">
+      <span class="chip" data-check data-s="marquee.c1"></span>
+      <span class="chip" data-check data-s="marquee.c2"></span>
+      <span class="chip" data-check data-s="marquee.c3"></span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ biểu tượng -->
+<div class="cap">icon · 128 / 48 / 32 / 16</div>
+<div class="panel ico ico-128" id="ico-128"><svg class="mark"><use href="#mk"/></svg></div>
+<div class="panel ico ico-48"  id="ico-48"><svg class="mark"><use href="#mk"/></svg></div>
+<div class="panel ico ico-32"  id="ico-32"><svg class="mark"><use href="#mk-sm"/></svg></div>
+<div class="panel ico ico-16"  id="ico-16"><svg class="mark"><use href="#mk-sm"/></svg></div>
+
+
+<script>
+/* ------------------------------------------------------------------ chữ */
+
+const STR = {
+  vi: {
+    's1.eyebrow': 'Khóa trình duyệt',
+    's1.title': 'Khóa Chrome bằng **mật khẩu**',
+    's1.sub': 'Mỗi lần trình duyệt khởi động lại. Mở khóa xong, **mọi tab quay về đúng chỗ cũ**.',
+    's1.c1': 'Chặn ở tầng mạng',
+    's1.c2': 'Khôi phục đủ tab',
+    's1.c3': 'Không cần tài khoản',
+    's1.date': 'Thứ Hai, 29 tháng 9',
+    's1.box_title': 'Chrome đang khóa',
+    's1.box_label': 'Mật khẩu',
+    's1.box_btn': 'Mở khóa',
+
+    's2.eyebrow': 'Chế độ ẩn danh',
+    's2.title': 'Chặn được cả **tab ẩn danh**',
+    's2.sub': 'Đây là lối đi vòng mà **hầu hết extension khóa trình duyệt bỏ quên**: trang ẩn danh không phát request nào, nên lớp chặn mạng không thấy nó.',
+    's2.win': 'Cửa sổ ẩn danh mới',
+    's2.url': 'Bạn đã chuyển sang chế độ ẩn danh',
+    's2.kill': 'Đang khóa → cửa sổ và tab ẩn danh bị đóng ngay',
+    's2.keep': 'Địa chỉ trong phiên ẩn danh: không ghi lại ở đâu cả',
+
+    's3.eyebrow': 'Email cảnh báo',
+    's3.title': 'Ai thử mở, **bạn biết ngay**',
+    's3.sub': 'Nhập sai quá số lần bạn đặt, một email lặng lẽ tới hộp thư của bạn. **Người ngồi trước máy không thấy dấu hiệu nào.**',
+    's3.inbox': 'Hộp thư của bạn',
+    's3.subject': 'Lock Chrome — 5 lần nhập sai mật khẩu',
+    's3.from': 'từ chính tài khoản Gmail của bạn',
+    's3.k_when': 'Thời điểm',
+    's3.k_tries': 'Số lần nhập sai',
+    's3.v_tries': '5 lần liên tiếp',
+    's3.k_ip': 'Địa chỉ IP',
+    's3.k_dev': 'Thiết bị',
+    's3.flag': 'Thư đi thẳng từ Gmail của bạn, qua một Google Apps Script do bạn tạo và sở hữu. Không có máy chủ nào của chúng tôi nằm trên đường đi đó.',
+
+    's4.eyebrow': 'Thiết lập',
+    's4.title': 'Xong trong\n**10 giây**',
+    's4.sub': 'Đặt mật khẩu, cất mã khôi phục. **Miễn phí hoàn toàn** — không quảng cáo, không bản trả phí, không tính năng nào bị khóa.',
+    's4.c1': 'Song ngữ Việt / Anh',
+    's4.c2': 'Phím tắt Ctrl+Shift+L',
+    's4.c3': 'Tự khóa khi rời máy',
+    's4.step1': 'Đặt mật khẩu',
+    's4.step2': 'Lưu mã khôi phục',
+    's4.f_pass': 'Mật khẩu',
+    's4.f_confirm': 'Nhập lại mật khẩu',
+    's4.f_strong': 'Mạnh',
+    's4.t_n': '10',
+    's4.t_u': 'giây, và xong',
+
+    's5.eyebrow': 'Dữ liệu của bạn',
+    's5.title': '**100%**\ntrên máy bạn',
+    's5.sub': 'Không tài khoản, không đăng nhập, không đồng bộ. **Chúng tôi không có máy chủ nào.**',
+    's5.y1_t': 'Mật khẩu không được lưu',
+    's5.y1_d': 'Chỉ lưu một verifier không thể đảo ngược, sinh riêng cho máy này',
+    's5.n1_t': 'Đọc nội dung trang bạn mở',
+    's5.n1_d': 'Không có content script nào trong extension',
+    's5.n2_t': 'Đọc lịch sử, bookmark, cookie',
+    's5.n2_d': 'Không xin những quyền đó, nên không đọc được kể cả khi muốn',
+    's5.n3_t': 'Gửi dữ liệu của bạn đi đâu đó',
+    's5.n3_d': 'Chỉ có email cảnh báo, và nó đi qua tài khoản của chính bạn',
+    's5.crypto': 'PBKDF2-HMAC-SHA256 · **250.000** vòng\nsalt ngẫu nhiên **128 bit**, riêng cho từng lần cài',
+
+    'tile.say': 'Khóa trình duyệt bằng mật khẩu',
+    'marquee.say': 'Khóa Chrome bằng mật khẩu mỗi lần khởi động. Chặn cả tab ẩn danh, và email cho bạn khi có người nhập sai.',
+    'marquee.c1': 'Chặn ở tầng mạng',
+    'marquee.c2': 'Chặn cả tab ẩn danh',
+    'marquee.c3': 'Email cảnh báo'
+  },
+
+  en: {
+    's1.eyebrow': 'Browser lock',
+    's1.title': 'Lock Chrome with a **password**',
+    's1.sub': 'Every time the browser restarts. Unlock, and **every tab comes back exactly where it was**.',
+    's1.c1': 'Blocked at network level',
+    's1.c2': 'Every tab restored',
+    's1.c3': 'No account needed',
+    's1.date': 'Monday, 29 September',
+    's1.box_title': 'Chrome is locked',
+    's1.box_label': 'Password',
+    's1.box_btn': 'Unlock',
+
+    's2.eyebrow': 'Incognito mode',
+    's2.title': 'Blocks **incognito tabs** too',
+    's2.sub': 'The way around that **most browser-lock extensions forget**: an incognito new tab fires no request, so a network-level block never sees it.',
+    's2.win': 'New incognito window',
+    's2.url': 'You have gone Incognito',
+    's2.kill': 'While locked, new incognito windows and tabs are closed at once',
+    's2.keep': 'Addresses from an incognito session: never recorded anywhere',
+
+    's3.eyebrow': 'Alert email',
+    's3.title': 'Know the moment\n**someone tries**',
+    's3.sub': 'Past the number of wrong attempts you set, a quiet email reaches your inbox. **Whoever is at the keyboard sees nothing.**',
+    's3.inbox': 'Your inbox',
+    's3.subject': 'Lock Chrome — 5 failed password attempts',
+    's3.from': 'from your own Gmail account',
+    's3.k_when': 'Time',
+    's3.k_tries': 'Failed attempts',
+    's3.v_tries': '5 in a row',
+    's3.k_ip': 'IP address',
+    's3.k_dev': 'Device',
+    's3.flag': 'The mail is sent straight from your Gmail, through a Google Apps Script you create and own. No server of ours sits anywhere on that path.',
+
+    's4.eyebrow': 'Setup',
+    's4.title': 'Done in\n**10 seconds**',
+    's4.sub': 'Pick a password, keep the recovery code. **Completely free** — no ads, no paid tier, nothing held back.',
+    's4.c1': 'English / Vietnamese',
+    's4.c2': 'Ctrl+Shift+L shortcut',
+    's4.c3': 'Auto-lock when idle',
+    's4.step1': 'Set a password',
+    's4.step2': 'Save recovery code',
+    's4.f_pass': 'Password',
+    's4.f_confirm': 'Repeat password',
+    's4.f_strong': 'Strong',
+    's4.t_n': '10',
+    's4.t_u': 'seconds, and done',
+
+    's5.eyebrow': 'Your data',
+    's5.title': '**100%** on\nyour machine',
+    's5.sub': 'No account, no sign-in, no sync. **We run no server at all.**',
+    's5.y1_t': 'Your password is never stored',
+    's5.y1_d': 'Only a one-way verifier, generated for this machine alone',
+    's5.n1_t': 'Reading the pages you open',
+    's5.n1_d': 'The extension ships no content script',
+    's5.n2_t': 'Reading history, bookmarks, cookies',
+    's5.n2_d': 'Those permissions are never requested, so it could not if it wanted to',
+    's5.n3_t': 'Sending your data anywhere',
+    's5.n3_d': 'Only the alert email, and that goes through your own account',
+    's5.crypto': 'PBKDF2-HMAC-SHA256 · **250,000** rounds\nrandom **128-bit** salt, unique per install',
+
+    'tile.say': 'Password-lock your browser',
+    'marquee.say': 'Lock Chrome with a password every time it starts. Blocks incognito tabs, and emails you when someone gets it wrong.',
+    'marquee.c1': 'Blocked at network level',
+    'marquee.c2': 'Blocks incognito tabs',
+    'marquee.c3': 'Alert email'
+  }
+};
+
+/* --------------------------------------------------------------- dựng trang */
+
+const q = new URLSearchParams(location.search);
+const lang = STR[q.get('lang')] ? q.get('lang') : 'vi';
+document.documentElement.lang = lang;
+
+const CHECK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" ' +
+  'stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+// **đậm** -> <b>, xuống dòng -> <br>. Chữ nằm ngay trong file này, không phải
+// dữ liệu từ ngoài, nên dựng bằng innerHTML ở đây là an toàn.
+const rich = (s) => s
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+  .replace(/\n/g, '<br>');
+
+for (const el of document.querySelectorAll('[data-s]')) {
+  const txt = STR[lang][el.dataset.s];
+  if (txt === undefined) { el.style.outline = '2px solid red'; continue; }
+  el.innerHTML = (el.hasAttribute('data-check') ? CHECK : '') + rich(txt);
+}
+
+// Chụp một tấm: bỏ tất cả những tấm khác đi, để cỡ cửa sổ chính là cỡ ảnh.
+const only = q.get('only');
+if (only) {
+  const keep = document.getElementById(only);
+  if (keep) {
+    document.documentElement.dataset.only = only;
+    for (const p of document.querySelectorAll('.panel, .cap')) {
+      if (p !== keep) p.remove();
+    }
+  }
+}
+</script>
+</body>
+</html>

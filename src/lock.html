@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Lock Chrome</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="lock-body">
+
+  <!-- Nền: quầng sáng ambient + lưới chấm mảnh, cả hai dựng bằng gradient CSS.
+       Không dùng ảnh: trang này phải hiện tức thì ngay khi Chrome vừa mở, chờ
+       tải một file ảnh là người dùng thấy một khoảng đen trống trước đã. -->
+  <div class="lock-bg" aria-hidden="true"></div>
+
+  <!-- Cờ đổi ngôn ngữ ra góc màn hình. Nằm trong thẻ nhập thì nó tranh chỗ với
+       thứ duy nhất người dùng cần nhìn. -->
+  <div id="langs" class="lock-langs"></div>
+
+  <main class="lock-stage">
+
+    <!-- Vòng sáng: nhận diện của theme Quiet Signal. Chuyển Sand khi
+         lock.js gắn body.is-cooldown. Thuần CSS, ẩn ở màn thấp. -->
+    <div class="qs-halo" aria-hidden="true">
+      <i class="qs-halo-glow"></i><i class="qs-halo-ring"></i><i class="qs-halo-ring"></i><i class="qs-halo-ring"></i><i class="qs-halo-sweep"></i>
+      <span class="qs-halo-core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><path d="M12 14.5v2"/></svg>
+      </span>
+      <span class="beacon"></span>
+    </div>
+
+    <div class="clock">
+      <div id="time" class="time"></div>
+      <div id="date" class="date"></div>
+    </div>
+
+    <div class="lockbox">
+      <div class="lockbox-head">
+        <h1 data-i18n="lock.title" data-i18n-title="lock.title">Chrome đang khóa</h1>
+      </div>
+
+      <form id="form" autocomplete="off">
+        <label for="password" data-i18n="lock.password">Mật khẩu</label>
+        <input id="password" type="password" autocomplete="off" spellcheck="false" autofocus>
+        <button id="submit" type="submit" data-i18n="lock.unlock">Mở khóa</button>
+      </form>
+
+      <div id="msg" class="msg"></div>
+
+      <div class="lock-foot">
+        <div id="hint-box" class="hidden">
+          <button id="hint-btn" class="link" type="button" data-i18n="lock.hint_btn">Hiện gợi ý</button>
+          <div id="hint-text" class="note hidden"></div>
+        </div>
+
+        <div id="recovery-box" class="hidden">
+          <button id="recovery-btn" class="link" type="button" data-i18n="lock.recovery_btn">Dùng mã khôi phục</button>
+          <form id="recovery-form" class="hidden" autocomplete="off">
+            <label for="code" data-i18n="lock.recovery_label">Mã khôi phục</label>
+            <input id="code" type="text" placeholder="XXXX-XXXX-XXXX" spellcheck="false">
+            <button type="submit" class="ghost" data-i18n="lock.recovery_submit">Xác nhận mã</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-brand">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="#151D20" stroke="#2E3D3B" stroke-width="2"/>
+          <path d="M23.5 29v-5.5a8.5 8.5 0 0 1 17 0V29" fill="none" stroke="#9AA8A2" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="15.5" y="28" width="33" height="23.5" rx="6.5" fill="#1C2729" stroke="#E3EAE6" stroke-width="3.5"/>
+          <circle cx="32" cy="39.75" r="9" fill="#9CC9B5" opacity=".18"/>
+          <circle cx="32" cy="39.75" r="4.25" fill="#9CC9B5"/>
+        </svg>
+      <span>Lock Chrome</span>
+    </div>
+
+  </main>
+
+  <script type="module" src="lock.js"></script>
+</body>
+</html>
