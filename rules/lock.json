@@ -2,10 +2,7 @@
   {
     "id": 1,
     "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": { "extensionPath": "/src/lock.html" }
-    },
+    "action": { "type": "block" },
     "condition": {
       "urlFilter": "*",
       "resourceTypes": ["main_frame"]

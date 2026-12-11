@@ -51,5 +51,30 @@ const bgStrings = [...bg.matchAll(/return \{ ok: false, error: '([^']+)'/g)].map
 const nonCode = bgStrings.filter((s) => !/^[a-z][a-z-]*$/.test(s));
 check('background trả về mã lỗi, không trả về câu tiếng Việt', nonCode.length === 0, nonCode.join(', '));
 
+console.log('\n[5] _locales cho manifest (tên, mô tả trên store)');
+// Bảng TABLES ở trên là giao diện bên trong extension, đổi bằng nút cờ.
+// _locales là thứ riêng: Chrome và store đọc nó để hiện tên, mô tả, tooltip
+// theo ngôn ngữ trình duyệt của người xem. Hai thứ không dùng chung khóa.
+const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+const msgKeys = [...JSON.stringify(manifest).matchAll(/__MSG_(\w+)__/g)].map((m) => m[1]);
+const loc = (l) => JSON.parse(readFileSync(new URL(`../_locales/${l}/messages.json`, import.meta.url), 'utf8'));
+const LOC = { en: loc('en'), vi: loc('vi') };
+check('manifest có default_locale là en', manifest.default_locale === 'en');
+check('tên, mô tả, tooltip, phím tắt đều lấy từ _locales',
+  ['name', 'desc', 'action_title', 'cmd_lock'].every((k) => msgKeys.includes(k)), msgKeys.join(', '));
+for (const l of ['en', 'vi']) {
+  const missing = msgKeys.filter((k) => !LOC[l][k]?.message);
+  check(`_locales/${l} có đủ khóa manifest dùng`, missing.length === 0, missing.join(', '));
+}
+check('hai ngôn ngữ có cùng bộ khóa',
+  Object.keys(LOC.en).sort().join() === Object.keys(LOC.vi).sort().join());
+for (const l of ['en', 'vi']) {
+  check(`_locales/${l}: tên ≤ 75 và mô tả ≤ 132 ký tự`,
+    LOC[l].name.message.length <= 75 && LOC[l].desc.message.length <= 132,
+    `${LOC[l].name.message.length} / ${LOC[l].desc.message.length}`);
+}
+check('tên tiếng Việt có từ khóa "khóa trình duyệt"', /khóa trình duyệt/i.test(LOC.vi.name.message));
+check('tên tiếng Anh có từ khóa "password lock"', /password lock/i.test(LOC.en.name.message));
+
 console.log(`\n=== ${pass} pass, ${fail} fail ===`);
 process.exit(fail ? 1 : 0);

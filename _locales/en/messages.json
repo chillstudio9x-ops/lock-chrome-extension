@@ -1,0 +1,18 @@
+{
+  "name": {
+    "message": "Lock Chrome – Password Lock for Your Browser",
+    "description": "Extension name on the Chrome Web Store and chrome://extensions. Store limit: 75 characters."
+  },
+  "desc": {
+    "message": "Password-lock your browser every time Chrome starts. Blocks incognito tabs, emails you on failed attempts. Free.",
+    "description": "Short summary shown under the name in store search results. Store limit: 132 characters."
+  },
+  "action_title": {
+    "message": "Lock Chrome",
+    "description": "Tooltip of the toolbar button."
+  },
+  "cmd_lock": {
+    "message": "Lock Chrome now",
+    "description": "Keyboard shortcut description in chrome://extensions/shortcuts."
+  }
+}

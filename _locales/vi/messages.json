@@ -1,0 +1,18 @@
+{
+  "name": {
+    "message": "Lock Chrome – Khóa trình duyệt bằng mật khẩu",
+    "description": "Tên extension trên Chrome Web Store và chrome://extensions. Store cho tối đa 75 ký tự."
+  },
+  "desc": {
+    "message": "Khóa Chrome bằng mật khẩu mỗi lần khởi động. Chặn cả tab ẩn danh, email cảnh báo khi có người nhập sai. Miễn phí.",
+    "description": "Mô tả ngắn hiện dưới tên trong kết quả tìm kiếm của store. Tối đa 132 ký tự."
+  },
+  "action_title": {
+    "message": "Lock Chrome",
+    "description": "Chữ hiện khi rê chuột lên nút trên thanh công cụ."
+  },
+  "cmd_lock": {
+    "message": "Khóa Chrome ngay",
+    "description": "Mô tả phím tắt trong chrome://extensions/shortcuts."
+  }
+}

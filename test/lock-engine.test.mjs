@@ -785,5 +785,75 @@ const step1 = setupHtml.slice(setupHtml.indexOf('id="step-1"'), setupHtml.indexO
 check('màn hình đầu chỉ có hai ô mật khẩu',
   (step1.match(/<input /g) || []).length === 2, String((step1.match(/<input /g) || []).length));
 
+console.log('');
+console.log('[27] Chặn bằng block, không xin quyền trên mọi trang');
+// Hành động redirect của DNR bắt buộc host permission cho mọi URL bị chuyển
+// hướng, tức <all_urls> — store gắn cờ "đánh giá chuyên sâu" và màn hình cài
+// đặt hiện "đọc và thay đổi mọi dữ liệu trên mọi trang web". block thì không
+// cần quyền máy chủ nào; việc đưa tab sang trang khóa do tabs.update lo.
+const rules = JSON.parse(rf(new URL('../rules/lock.json', import.meta.url), 'utf8'));
+check('ruleset chỉ chặn, không chuyển hướng', rules.every((r) => r.action.type === 'block'));
+check('ruleset chặn mọi điều hướng chính',
+  rules.some((r) => r.condition.urlFilter === '*' && r.condition.resourceTypes.includes('main_frame')));
+const hosts = manifest.host_permissions || [];
+check('không còn <all_urls> hay ký tự đại diện cho mọi trang',
+  !hosts.some((h) => h === '<all_urls>' || /^\*:|:\/\/\*\//.test(h)), hosts.join(' '));
+check('chỉ xin đúng ba địa chỉ gửi cảnh báo',
+  ['script.google.com', 'script.googleusercontent.com', 'api.ipify.org']
+    .every((h) => hosts.includes(`https://${h}/*`)) && hosts.length === 3, hosts.join(' '));
+check('không còn web_accessible_resources (chỉ redirect mới cần)',
+  manifest.web_accessible_resources === undefined);
+
+console.log('');
+console.log('[28] Tab khôi phục tới trễ lúc khởi động được giữ URL');
+await session.clear();
+tabs = tabs.filter((t) => !t.incognito);
+tabs.forEach((t) => { t.url = 'https://mail.google.com/'; });
+await listeners.startup();
+await wait(50);
+check('khởi động xong là đang khóa', (await send({ type: 'state' })).locked === true);
+check('đặt khoảng ân hạn khôi phục',
+  ((await session.get('restoreUntil')).restoreUntil || 0) > Date.now());
+
+// Tab của phiên trước tới sau lúc doLock quét: bị block nên vẫn mang URL gốc.
+const late = addTab('https://tre.example/doc');
+await listeners.tabUpdated(late.id, { url: late.url, status: 'loading' }, { ...late });
+await wait(30);
+check('tab tới trễ thành trang khóa, không bị đóng', tabById(late.id)?.url === LOCK_URL, tabById(late.id)?.url);
+check('URL của tab tới trễ được ghi để trả về',
+  ((await session.get('savedTabs')).savedTabs || {})[late.id] === 'https://tre.example/doc');
+
+// Tab tới đúng lúc doLock đang quét: trước đây cờ locking làm nó bị bỏ qua,
+// với block thì nó sẽ đứng mãi ở trang báo chặn.
+await session.set({ locking: true });
+const mid = addTab('https://giua.example/');
+await listeners.tabUpdated(mid.id, { url: mid.url, status: 'loading' }, { ...mid });
+await wait(30);
+await session.remove('locking');
+check('tab tới giữa lúc đang quét vẫn được xử lý', tabById(mid.id)?.url === LOCK_URL, tabById(mid.id)?.url);
+
+// Hết ân hạn: tab mới là tab lạ, đóng như cũ và không ghi URL.
+await session.set({ restoreUntil: Date.now() - 1 });
+const stray = addTab('https://la.example/');
+await listeners.tabUpdated(stray.id, { url: stray.url, status: 'loading' }, { ...stray });
+await wait(30);
+check('hết ân hạn thì tab mới bị đóng', tabById(stray.id) === undefined);
+check('URL tab lạ không lọt vào bản đồ khôi phục',
+  !JSON.stringify((await session.get('savedTabs')).savedTabs || {}).includes('la.example'));
+
+await clearGuard();
+await send({ type: 'unlock', password: 'matkhaumoi456' });
+await wait(30);
+check('mở khóa xong, tab tới trễ về đúng URL cũ', tabById(late.id)?.url === 'https://tre.example/doc', tabById(late.id)?.url);
+check('tab tới giữa lúc quét cũng về đúng URL cũ', tabById(mid.id)?.url === 'https://giua.example/', tabById(mid.id)?.url);
+check('mở khóa thì xóa khoảng ân hạn', (await session.get('restoreUntil')).restoreUntil === undefined);
+
+// Khóa tay không có ân hạn: tab mới mở lúc đang khóa vẫn bị đóng ngay.
+await send({ type: 'lock', reason: 'manual' });
+const manualNew = addTab('https://moi.example/');
+await listeners.tabUpdated(manualNew.id, { url: manualNew.url, status: 'loading' }, { ...manualNew });
+await wait(30);
+check('khóa tay: tab mới bị đóng, không được giữ URL', tabById(manualNew.id) === undefined);
+
 console.log(`\n=== ${pass} pass, ${fail} fail ===`);
 process.exit(fail ? 1 : 0);

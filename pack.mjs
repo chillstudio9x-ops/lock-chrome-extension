@@ -14,7 +14,7 @@
 // server/apps-script.gs thì PHẢI giữ: trang cài đặt đọc thẳng file đó để đưa
 // code cho người dùng dán sang Google Apps Script.
 
-import { readFileSync, writeFileSync, rmSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -27,6 +27,8 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 // thêm file mới mà quên khai ở đây thì nó không lọt vào gói một cách im lặng.
 const INCLUDE = [
   'manifest.json',
+  '_locales/en/messages.json',
+  '_locales/vi/messages.json',
   'icons/icon16.png',
   'icons/icon32.png',
   'icons/icon48.png',
@@ -89,7 +91,29 @@ if (!/^\d+\.\d+(\.\d+)?(\.\d+)?$/.test(manifest.version)) {
 if (manifest.version.startsWith('0.')) {
   problems.push(`version ${manifest.version} — bản phát hành đầu tiên nên là 1.0.0`);
 }
-if ((manifest.description || '').length > 132) {
+// Tên và mô tả nằm trong _locales (__MSG_x__), nên phải đo theo từng ngôn
+// ngữ. Store cắt ở 75 ký tự cho tên và 132 cho mô tả; khóa thiếu ở một ngôn
+// ngữ thì Chrome hiện nguyên chữ __MSG_x__ ra cho người dùng.
+const LIMITS = { name: 75, desc: 132 };
+const msgKeys = [...JSON.stringify(manifest).matchAll(/__MSG_(\w+)__/g)].map((m) => m[1]);
+const locales = existsSync(join(ROOT, '_locales')) ? readdirSync(join(ROOT, '_locales')) : [];
+if (msgKeys.length && !manifest.default_locale) problems.push('manifest dùng __MSG_x__ nhưng thiếu default_locale');
+if (manifest.default_locale && !locales.includes(manifest.default_locale)) {
+  problems.push(`default_locale "${manifest.default_locale}" không có thư mục trong _locales`);
+}
+for (const loc of locales) {
+  const rel = `_locales/${loc}/messages.json`;
+  if (!INCLUDE.includes(rel)) problems.push(`${rel} chưa khai trong INCLUDE`);
+  const msgs = JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+  for (const key of msgKeys) {
+    const text = msgs[key]?.message;
+    if (!text) { problems.push(`${rel} thiếu khóa ${key}`); continue; }
+    if (LIMITS[key] && text.length > LIMITS[key]) {
+      problems.push(`${rel}: ${key} dài ${text.length} ký tự, store cho tối đa ${LIMITS[key]}`);
+    }
+  }
+}
+if (!msgKeys.length && (manifest.description || '').length > 132) {
   problems.push(`description dài ${manifest.description.length} ký tự, store cho tối đa 132`);
 }
 

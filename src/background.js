@@ -30,6 +30,11 @@ function lockoutSeconds(attempts, lockoutAfter) {
 }
 
 const OPTIONS_GATE_MS = 30 * 60 * 1000;
+
+// Khoảng ân hạn sau khi khóa lúc khởi động: tab khôi phục tới trễ trong
+// khoảng này được giữ URL để trả về sau khi mở khóa (xem guardTab).
+const RESTORE_GRACE_MS = 20 * 1000;
+
 const MIN_PASSWORD_LENGTH = 6;
 
 /* ------------------------------------------------------------------ trạng thái */
@@ -139,7 +144,10 @@ async function doLock(reason = 'manual') {
   }
 
   await chrome.storage.session.remove(['unlockedAt', 'optionsAuthAt']);
-  await chrome.storage.session.set({ savedTabs: saved, booted: true });
+  // Gộp, không ghi đè: lúc khởi động, guardTab có thể đã ghi URL của tab
+  // khôi phục tới trong lúc doLock đang quét.
+  const { savedTabs: earlier = {} } = await chrome.storage.session.get('savedTabs');
+  await chrome.storage.session.set({ savedTabs: { ...earlier, ...saved }, booted: true });
   await writeLog('lock', reason);
 }
 
@@ -149,7 +157,7 @@ async function doUnlock(reason = 'password') {
   const { savedTabs = {} } = await chrome.storage.session.get('savedTabs');
   // Đặt dấu mở khóa TRƯỚC khi khôi phục tab, nếu không listener sẽ chặn lại.
   await chrome.storage.session.set({ unlockedAt: Date.now(), booted: true });
-  await chrome.storage.session.remove('savedTabs');
+  await chrome.storage.session.remove(['savedTabs', 'restoreUntil']);
 
   const tabs = await chrome.tabs.query({});
   for (const tab of tabs) {
@@ -208,6 +216,7 @@ async function boot() {
       // Bật chặn trước khi dọn tab. Đây là khoảnh khắc duy nhất mà một request
       // lọt lưới là lộ nội dung thật, vì người dùng còn chưa nhập gì cả.
       await setRuleset(true);
+      await chrome.storage.session.set({ restoreUntil: Date.now() + RESTORE_GRACE_MS });
       await doLock('startup');
     } else {
       await chrome.storage.session.set({ unlockedAt: Date.now() });
@@ -252,6 +261,25 @@ async function guardTab(tab, url) {
   }
 
   if (!url || url.startsWith(LOCK_URL)) return;
+
+  // Ngay sau khi Chrome khởi động, tab của phiên trước còn đang được khôi
+  // phục dần, nhiều cái tới trong lúc hoặc sau lúc doLock quét. Ruleset chỉ
+  // chặn (block) chứ không chuyển hướng, nên tab bị chặn vẫn giữ URL gốc: ghi
+  // URL đó vào bản đồ khôi phục và biến chính tab đó thành trang khóa, thay vì
+  // đóng nó như một tab lạ. Khối này đứng trước cờ locking vì tab tới giữa
+  // lúc doLock đang quét không nằm trong danh sách nó đã lấy. Hết khoảng ân
+  // hạn thì tab mới lại bị đóng như cũ.
+  const { restoreUntil, savedTabs = {} } = await chrome.storage.session.get(['restoreUntil', 'savedTabs']);
+  if (restoreUntil && Date.now() < restoreUntil && /^(https?|file):/i.test(url)) {
+    savedTabs[tabId] = url;
+    await chrome.storage.session.set({ savedTabs });
+    try {
+      await chrome.tabs.update(tabId, { url: LOCK_URL });
+    } catch {
+      try { await chrome.tabs.remove(tabId); } catch { /* tab đã đóng */ }
+    }
+    return;
+  }
 
   // Đang trong lúc doLock chuyển tab thì để yên cho nó làm.
   const { locking } = await chrome.storage.session.get('locking');
