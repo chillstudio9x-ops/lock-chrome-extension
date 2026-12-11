@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Lock Chrome",
+  "name": "Lock Chrome – Khóa trình duyệt bằng mật khẩu",
   "version": "1.0.0",
-  "description": "Khóa phiên duyệt web bằng mật khẩu mỗi khi Chrome khởi động lại.",
+  "description": "Khóa Chrome bằng mật khẩu mỗi lần khởi động. Chặn cả tab ẩn danh, email cảnh báo khi có người nhập sai. Miễn phí.",
+  "homepage_url": "https://github.com/chillstudio9x-ops/lock-chrome-extension",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
