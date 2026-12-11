@@ -144,7 +144,7 @@ Nếu Lock Chrome từng giúp bạn yên tâm rời máy một lần, giữ kí
 <table align="center">
 <tr>
 <td align="center" width="50%">
-<b>🇻🇳 MoMo / Ngân hàng Việt Nam</b><br>
+<b>📱 MoMo / Ngân hàng Việt Nam</b><br>
 <sub>Quét bằng MoMo hoặc app ngân hàng bất kỳ (VietQR · Napas 247)</sub><br><br>
 <img src="icons/momo-qr.png" alt="Mã QR MoMo — DUONG MINH PHUC" width="240">
 </td>
@@ -260,6 +260,8 @@ Gặp lỗi, có ý tưởng hay, hay chỉ muốn khen một câu? Mở một [
 ## 📜 Bản quyền
 
 Copyright © 2026 Duong Minh Phuc. Bảo lưu mọi quyền.
+
+Chính sách riêng tư: [PRIVACY.md](PRIVACY.md).
 
 Bạn được **tải về và sử dụng miễn phí**, cho cá nhân hay công việc. Mã nguồn công khai để bạn đọc và kiểm chứng, vì đó là điều tối thiểu một sản phẩm bảo mật nợ người dùng. Repo **không kèm giấy phép mở**: muốn sao chép, sửa đổi, phân phối lại hay phát hành bản dựa trên mã này, vui lòng mở issue hỏi trước.
 
