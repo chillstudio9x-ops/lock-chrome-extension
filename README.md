@@ -84,7 +84,7 @@ Trong Chrome có **Gmail, Facebook, Zalo Web, ngân hàng điện tử, Google D
 
 > 🛍️ **Sắp có trên Chrome Web Store.** Trong lúc chờ, bạn cài thẳng từ mã nguồn, chỉ 4 bước:
 
-1. Bấm nút xanh **Code → Download ZIP** ở đầu trang này, giải nén ra một thư mục.
+1. Tải [**lock-chrome-1.0.0.zip**](https://github.com/chillstudio9x-ops/lock-chrome-extension/releases/latest) ở mục *Assets* của bản phát hành mới nhất, giải nén ra một thư mục.
 2. Mở `chrome://extensions` trên Chrome.
 3. Bật **Developer mode** (góc trên bên phải) → bấm **Load unpacked** → chọn thư mục vừa giải nén (thư mục có file `manifest.json`).
 4. Trang thiết lập tự mở. Đặt mật khẩu và **cất mã khôi phục ở nơi an toàn**.
