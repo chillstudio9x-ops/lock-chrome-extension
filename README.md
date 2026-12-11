@@ -11,6 +11,8 @@
 ![Song ngữ](https://img.shields.io/badge/ng%C3%B4n%20ng%E1%BB%AF-Vi%E1%BB%87t%20%2F%20Anh-8a63d2?style=for-the-badge)
 ![Không quảng cáo](https://img.shields.io/badge/qu%E1%BA%A3ng%20c%C3%A1o-0-lightgrey?style=for-the-badge)
 
+**Tiếng Việt** · [English](README.en.md)
+
 [⬇️ Cài đặt](#cai-dat) · [✨ Tính năng](#tinh-nang) · [📧 Email cảnh báo](#email-canh-bao) · [☕ Ủng hộ tác giả](#ung-ho)
 
 </div>
@@ -84,7 +86,7 @@ Trong Chrome có **Gmail, Facebook, Zalo Web, ngân hàng điện tử, Google D
 
 > 🛍️ **Sắp có trên Chrome Web Store.** Trong lúc chờ, bạn cài thẳng từ mã nguồn, chỉ 4 bước:
 
-1. Tải [**lock-chrome-1.0.0.zip**](https://github.com/chillstudio9x-ops/lock-chrome-extension/releases/latest) ở mục *Assets* của bản phát hành mới nhất, giải nén ra một thư mục.
+1. Tải [**file zip của bản mới nhất**](https://github.com/chillstudio9x-ops/lock-chrome-extension/releases/latest) ở mục *Assets*, giải nén ra một thư mục.
 2. Mở `chrome://extensions` trên Chrome.
 3. Bật **Developer mode** (góc trên bên phải) → bấm **Load unpacked** → chọn thư mục vừa giải nén (thư mục có file `manifest.json`).
 4. Trang thiết lập tự mở. Đặt mật khẩu và **cất mã khôi phục ở nơi an toàn**.
@@ -137,7 +139,7 @@ Không quảng cáo. Không bản trả phí. Không thu thập dữ liệu đ�
 
 </div>
 
-Đằng sau extension nhỏ này là rất nhiều đêm thức khuya: dò từng lối thoát khóa mà người khác bỏ quên (tab ẩn danh, phím tắt, tab chưa kịp có URL), viết **138 bài kiểm tra tự động** cho máy khóa, và thử đi thử lại hướng dẫn email cho đến khi người không biết IT cũng làm được.
+Đằng sau extension nhỏ này là rất nhiều đêm thức khuya: dò từng lối thoát khóa mà người khác bỏ quên (tab ẩn danh, phím tắt, tab chưa kịp có URL), viết **hơn 150 bài kiểm tra tự động** cho máy khóa, và thử đi thử lại hướng dẫn email cho đến khi người không biết IT cũng làm được.
 
 Nếu Lock Chrome từng giúp bạn yên tâm rời máy một lần, giữ kín được một tin nhắn, hay bắt quả tang một người tò mò, thì **một ly cà phê là lời cảm ơn tuyệt vời nhất**. Mỗi lượt ủng hộ giúp mình có thêm thời gian sửa lỗi, thêm tính năng và giữ extension miễn phí cho mọi người.
 
@@ -179,11 +181,23 @@ Lock Chrome là **lớp chắn chống người tò mò**, không phải két s�
 Muốn bảo vệ thật sự: đặt mật khẩu tài khoản Windows, bật khóa màn hình và BitLocker. Lock Chrome bổ sung cho những lớp đó, không thay thế chúng.
 
 <details>
-<summary><b>Vì sao extension xin quyền <code>&lt;all_urls&gt;</code>?</b></summary>
+<summary><b>Extension xin những quyền gì, để làm gì?</b></summary>
 
 <br>
 
-Hành động `redirect` của `declarativeNetRequest` (dùng để chuyển mọi trang về màn hình khóa) bắt buộc phải có host permission cho mọi URL. Extension **không** đọc nội dung trang, **không** chạy content script, **không** gửi URL nào ra ngoài. Mã nguồn nằm ngay đây để bạn tự kiểm chứng.
+Từ bản 1.1, Lock Chrome **không xin quyền truy cập mọi trang web**. Lớp khóa dùng hành động `block` của `declarativeNetRequest`, loại hành động không cần quyền trên trang nào, rồi đưa tab về màn hình khóa bằng API `tabs`.
+
+| Quyền | Để làm gì |
+|---|---|
+| `declarativeNetRequest` | Chặn mọi trang tải trong lúc đang khóa |
+| `tabs` | Chuyển tab sang màn hình khóa, trả về đúng địa chỉ cũ sau khi mở khóa, đóng tab ẩn danh |
+| `storage` | Lưu cài đặt và verifier mật khẩu trên máy |
+| `idle` | Tự khóa khi bạn rời máy |
+| `alarms` | Gửi lại email cảnh báo khi có mạng trở lại |
+| `script.google.com`, `script.googleusercontent.com` | Gửi email cảnh báo qua Apps Script **của chính bạn** |
+| `api.ipify.org` | Lấy IP công khai để ghi vào email cảnh báo |
+
+Extension **không** đọc nội dung trang, **không** chạy content script, **không** gửi URL nào ra ngoài. Mã nguồn nằm ngay đây để bạn tự kiểm chứng.
 
 </details>
 
@@ -210,8 +224,8 @@ Hành động `redirect` của `declarativeNetRequest` (dùng để chuyển m�
 **Chạy test** (Node 18+, không cần cài gì thêm):
 
 ```bash
-node test/lock-engine.test.mjs    # 138 kiểm tra máy khóa, chrome.* giả lập
-node test/i18n.test.mjs           # 7 kiểm tra bảng ngôn ngữ VI/EN
+node test/lock-engine.test.mjs    # 154 kiểm tra máy khóa, chrome.* giả lập
+node test/i18n.test.mjs           # 16 kiểm tra bảng ngôn ngữ và _locales
 ```
 
 **Đóng gói để nộp Chrome Web Store:**
@@ -234,7 +248,8 @@ powershell -ExecutionPolicy Bypass -File .\tools\store\capture.ps1 -Lang en
 ```text
 manifest.json
 pack.mjs                  đóng gói .zip để nộp Chrome Web Store
-rules/lock.json           rule DNR chặn điều hướng khi khóa
+rules/lock.json           rule DNR chặn (block) điều hướng khi khóa
+_locales/en, _locales/vi  tên, mô tả, tooltip theo ngôn ngữ trình duyệt
 src/background.js         service worker, nguồn sự thật của trạng thái khóa
 src/lib/crypto.js         PBKDF2, so sánh hằng định, sinh mã khôi phục
 src/lib/store.js          storage.local (vĩnh viễn) + storage.session (theo phiên)
